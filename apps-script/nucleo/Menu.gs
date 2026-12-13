@@ -4,7 +4,7 @@
  */
 
 function onOpen() {
-  SpreadsheetApp.getUi().createMenu('Gestor')
+  const menu = SpreadsheetApp.getUi().createMenu('Gestor')
     .addItem('Cadastrar usuário', 'cadastrarUsuarioUI')
     .addItem('Redefinir senha de usuário', 'redefinirSenhaUI')
     .addSeparator()
@@ -16,8 +16,14 @@ function onOpen() {
     .addItem('Cadastrar modelo de cotação', 'cadastrarModeloCotacaoUI')
     .addSeparator()
     .addItem('Limpar cache do sistema', 'limparCacheUI')
-    .addItem('Atualizar estrutura (setup)', 'setupSistema')
-    .addToUi();
+    .addItem('Atualizar estrutura (setup)', 'setupSistema');
+  // Ferramenta de teste (arquivo ferramentas/DadosTeste.gs): só aparece se o arquivo estiver no Apps Script
+  if (typeof gerarDadosTesteUI === 'function') {
+    menu.addSeparator()
+      .addItem('Gerar dados de teste', 'gerarDadosTesteUI')
+      .addItem('Apagar dados de teste', 'apagarDadosTesteUI');
+  }
+  menu.addToUi();
 }
 
 function perguntar_(ui, titulo, texto) {

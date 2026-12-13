@@ -312,7 +312,7 @@
       ${edita && termos.length ? '<button class="btn-link" id="benDadosTermos">Dados dos termos</button>' : ''}
       ${OP.pode.excluir && termos.length ? '<button class="btn-link" id="benModelosTermos">Modelos dos termos</button>' : ''}
       ${OP.pode.excluir ? '<button class="btn-link" id="benTiposCons">Editar termos</button>' : ''}</div></div>
-      ${edita && !OP.termos ? '<p class="msg erro" style="margin:8px 0 0">Para gerar os termos para assinatura, o Apps Script precisa ser atualizado: troque o Beneficiarios.gs, crie o Termos.gs e publique uma nova versão.</p>' : ''}
+      ${edita && !termos.length ? '<p class="msg erro" style="margin:8px 0 0">Para gerar os termos para assinatura, o Apps Script precisa ter o Beneficiarios.gs novo e o Termos.gs, publicados numa nova versão da implantação.</p>' : ''}
       <div class="tabela-wrap"><table class="ben-cons"><thead><tr><th>Termo</th><th>Resposta</th><th>Data</th><th>Quem assinou</th><th>Observação</th></tr></thead><tbody>${
       f.consentimentos.map((c, i) => `<tr data-i="${i}"><td><b>${esc(c.tipo)}</b></td>
         <td>${OP.listas.resposta_consentimento.map(r => `<label><input type="radio" name="cons${i}" value="${esc(r)}"${c.resposta === r ? ' checked' : ''}> ${esc(r)}</label>`).join('')}

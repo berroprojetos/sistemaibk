@@ -48,6 +48,32 @@ Não há nenhum dado real de pessoas no repositório.
 
 Enquanto a URL não estiver configurada, o site mostra uma faixa vermelha avisando.
 
+## Dados de teste (para experimentar o sistema)
+
+O arquivo `apps-script/ferramentas/DadosTeste.gs` enche a planilha com dados **fictícios** para testar as telas.
+
+1. No Apps Script, crie um arquivo **DadosTeste** (botão **+ → Script**), cole o conteúdo de `apps-script/ferramentas/DadosTeste.gs` e salve.
+2. Atualize também o `Menu.gs`, o `Código.gs` e o `Dados.gs` com as versões daqui (o menu ganhou os itens novos).
+3. Recarregue a planilha e rode **Gestor → Atualizar estrutura (setup)**.
+4. Rode **Gestor → Gerar dados de teste**. Leva de 1 a 3 minutos (cria um PDF de exemplo para cada contrato, cotação e nota).
+5. Para tirar tudo: **Gestor → Apagar dados de teste**. Só some o que foi gerado (e o que você lançou em cima dos projetos e crianças de teste). O resto fica.
+
+O que é criado:
+
+| Parte | O que vem |
+|---|---|
+| Projetos | 3 projetos: Jiu-jitsu Cidadão e Arte e Movimento no Bairro (em execução) e Reforço Escolar Saber Mais (em implantação) |
+| Orçamento | 26 rubricas (serviços mensais, por demanda, compras de bens, consumo e ativo) |
+| Cotações | 23 processos com 3 cotações cada (contratados, concluído e aguardando assinatura) |
+| Contratações | Serviços mensais com contrato, palestrantes e oficineiros por demanda (com execuções, parte já faturada) e 10 compras com itens |
+| Financeiro | Parcelas em todas as etapas (prevista, NF solicitada, NF recebida, liberada, paga, conferida), notas e pagamentos. Uma nota tem valor diferente, para testar o aviso |
+| Prestadores | Cerca de 55 prestadores e fornecedores (MEI, pessoa física e empresas) numa aba `TESTE_FORM_PRESTADORES`. Se o menu Prestadores ainda não estiver ligado a uma planilha, ele é ligado a essa aba (e desligado ao apagar) |
+| Matrícula | 64 crianças (matriculadas, lista de espera, pré-inscritas e desligadas), com termos, escola, saúde e responsáveis |
+| Oficinas e presença | 5 oficinas com chamadas desde o início até ontem (menos as férias de julho), presença, faltas e faltas justificadas. Algumas crianças com frequência baixa e alerta de evasão |
+| Atendimentos | Ocorrências, encaminhamentos à rede e acompanhamentos |
+
+Nomes, CPFs e CNPJs são inventados. Os números passam na conferência dos dígitos, mas não são de ninguém.
+
 ## Módulos
 
 | Módulo | Situação |

@@ -259,6 +259,10 @@ function criarOuAtualizarAba_(ss, nome, colunas) {
     : [];
   const faltando = colunas.filter(c => existentes.indexOf(c) === -1);
 
+  // Aba nova tem só 26 colunas: cria as que faltarem antes de escrever o cabeçalho
+  const precisa = existentes.length + (existentes.length ? faltando.length : colunas.length) - sh.getMaxColumns();
+  if (precisa > 0) sh.insertColumnsAfter(sh.getMaxColumns(), precisa);
+
   if (existentes.length === 0) {
     sh.getRange(1, 1, 1, colunas.length).setValues([colunas]); invalidar_();
   } else if (faltando.length) {

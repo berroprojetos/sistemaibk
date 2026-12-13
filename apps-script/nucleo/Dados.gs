@@ -111,6 +111,7 @@ function aba_(nome) {
   if (!sh && typeof ESTRUTURA !== 'undefined' && ESTRUTURA[nome]) {
     // Aba nova de uma atualização: cria sozinha com o cabeçalho
     sh = ss.insertSheet(nome);
+    if (ESTRUTURA[nome].length > sh.getMaxColumns()) sh.insertColumnsAfter(sh.getMaxColumns(), ESTRUTURA[nome].length - sh.getMaxColumns());
     sh.getRange(1, 1, 1, ESTRUTURA[nome].length).setValues([ESTRUTURA[nome]])
       .setFontWeight('bold').setBackground('#1f3b57').setFontColor('#ffffff');
     sh.setFrozenRows(1);

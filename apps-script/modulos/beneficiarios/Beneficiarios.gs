@@ -311,7 +311,9 @@ function moduloBeneficiarios_() {
       excluirRegistroBen:   A(benExcluir_, 'beneficiarios', 'editar'),
       // Termos.gs (modelos em Google Docs e geração dos termos para assinatura)
       gerarTermosBen:       typeof benGerarTermos_ === 'function' ? A(benGerarTermos_, 'beneficiarios', 'editar') : null,
-      obterModelosTermos:   typeof benModelosTermos_ === 'function' ? A(benModelosTermos_, 'beneficiarios', 'editar') : null
+      obterModelosTermos:   typeof benModelosTermos_ === 'function' ? A(benModelosTermos_, 'beneficiarios', 'editar') : null,
+      obterDadosTermos:     typeof benDadosTermos_ === 'function' ? A(benDadosTermos_, 'beneficiarios') : null,
+      salvarDadosTermos:    typeof benSalvarDadosTermos_ === 'function' ? A(benSalvarDadosTermos_, 'beneficiarios', 'editar') : null
     }
   };
 }

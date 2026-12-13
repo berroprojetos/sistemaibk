@@ -309,6 +309,7 @@
     el.innerHTML = `<div class="titulo-linha"><p class="dica" style="margin:0">Autorizações assinadas pela família. Anexe o termo assinado na aba Documentos.</p>
       <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">
       ${edita && termos.length ? '<button class="btn-sec" id="benGerarTermos">📄 Gerar termos para assinatura</button>' : ''}
+      ${edita && termos.length ? '<button class="btn-link" id="benDadosTermos">Dados dos termos</button>' : ''}
       ${OP.pode.excluir && termos.length ? '<button class="btn-link" id="benModelosTermos">Modelos dos termos</button>' : ''}
       ${OP.pode.excluir ? '<button class="btn-link" id="benTiposCons">Editar termos</button>' : ''}</div></div>
       <div class="tabela-wrap"><table class="ben-cons"><thead><tr><th>Termo</th><th>Resposta</th><th>Data</th><th>Quem assinou</th><th>Observação</th></tr></thead><tbody>${
@@ -340,6 +341,20 @@
         });
       const btnSalvar = q('#dlgBen button[type=submit]'); if (btnSalvar) btnSalvar.textContent = 'Gerar PDF';
     };
+    if (q('#benDadosTermos')) q('#benDadosTermos').onclick = async e => {
+      const btn = e.currentTarget; btn.disabled = true;
+      try {
+        const r = await api('obterDadosTermos', {});
+        const campos = [['cmdca_nome', 'Nome do conselho (CMDCA)'], ['cmdca_inscricao', 'Nº de inscrição no conselho'],
+          ['lgpd_encarregado_nome', 'Encarregado(a) de dados (LGPD) – nome e cargo'], ['lgpd_encarregado_contato', 'Contato do encarregado para as famílias (e-mail ou telefone)']];
+        janela('Dados dos termos', `<p class="dica" style="margin-top:0">Estes dados saem impressos nos termos de todas as crianças. Campo vazio usa o valor indicado embaixo dele (vem do cadastro da Instituição).</p>
+          <div class="form-grade">${campos.map(c => `<div class="largo"><label>${esc(c[1])}</label><input name="${c[0]}" value="${esc(r.valores[c[0]] || '')}">
+            <div class="dica">Se ficar vazio: ${esc(r.padrao[c[0]])}</div></div>`).join('')}</div>`, async d => {
+            await api('salvarDadosTermos', d); toast('Dados dos termos salvos');
+          });
+      } catch (err) { alert(err.message); }
+      btn.disabled = false;
+    };
     if (q('#benModelosTermos')) q('#benModelosTermos').onclick = async e => {
       const btn = e.currentTarget; btn.disabled = true;
       try {
@@ -347,7 +362,7 @@
         OP.termos = lista;
         janela('Modelos dos termos', `<p class="dica" style="margin-top:0">Os modelos são documentos do Google Docs. Para mudar o texto de um termo, abra o modelo, edite e pronto: os próximos termos gerados já saem com o texto novo. Mantenha os campos entre chaves duplas, como {{crianca_nome}}.</p>
           <ul>${lista.map(t => `<li style="margin:6px 0">${t.url ? `<a href="${esc(t.url)}" target="_blank" rel="noopener">${esc(t.tipo)}</a>` : esc(t.tipo)}</li>`).join('')}</ul>
-          <p class="dica">Encarregado(a) de dados, contato e nº de inscrição no CMDCA vêm da aba CONFIG da planilha (lgpd_encarregado_nome, lgpd_encarregado_contato e cmdca_inscricao).</p>`);
+          <p class="dica">O conselho (CMDCA), o nº de inscrição e o encarregado da LGPD são editados em "Dados dos termos".</p>`);
       } catch (err) { alert(err.message); }
       btn.disabled = false;
     };

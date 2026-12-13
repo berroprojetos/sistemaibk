@@ -211,6 +211,43 @@ Eu, {{responsavel_nome}}, CPF {{responsavel_cpf}}, responsável legal, ☐ **aut
 `
 };
 
+// ───────────────────────── dados dos termos (editáveis pela tela) ─────────────────────────
+
+const TERMOS_DADOS = [
+  ['cmdca_nome', 'Nome do conselho (CMDCA)'],
+  ['cmdca_inscricao', 'Nº de inscrição no conselho'],
+  ['lgpd_encarregado_nome', 'Encarregado(a) de dados (LGPD) – nome e cargo'],
+  ['lgpd_encarregado_contato', 'Encarregado(a) de dados – contato para as famílias']
+];
+
+/** Valores atuais e o que sai no termo quando o campo está vazio. */
+function benDadosTermos_() {
+  const insts = ler_('INSTITUICOES').filter(i => i.ativo !== false), inst = insts.length === 1 ? insts[0] : {};
+  const v = {}; TERMOS_DADOS.forEach(d => { v[d[0]] = config_(d[0]); });
+  return { valores: v, padrao: {
+    cmdca_nome: 'Conselho Municipal dos Direitos da Criança e do Adolescente de Curitiba (COMTIBA)',
+    cmdca_inscricao: '(linha em branco)',
+    lgpd_encarregado_nome: inst.representante_nome || '(linha em branco)',
+    lgpd_encarregado_contato: inst.email_contato || '(linha em branco)' } };
+}
+
+/** Ação salvarDadosTermos: quem edita matrículas pode mudar o CMDCA e o encarregado da LGPD que saem nos termos. */
+function benSalvarDadosTermos_(u, d) {
+  benExigir_(u, 'beneficiarios', 'editar');
+  const antes = {}, depois = {};
+  TERMOS_DADOS.forEach(x => {
+    if (!(x[0] in (d || {}))) return;
+    const novo = String(d[x[0]] || '').trim().slice(0, 300);
+    if (/\{\{|\}\}/.test(novo)) throw new Error('Não use chaves duplas em ' + x[1] + '.');
+    const atual = config_(x[0]);
+    if (novo === atual) return;
+    antes[x[0]] = atual; depois[x[0]] = novo;
+    definirConfig_(x[0], novo, x[1] + ' (sai nos termos da matrícula)');
+  });
+  if (Object.keys(depois).length) registrarAuditoria_(u.id_usuario, 'CONFIG', 'dados_termos', 'edicao', antes, depois);
+  return benDadosTermos_();
+}
+
 // ───────────────────────── modelos (Google Docs) ─────────────────────────
 
 /** Lista para a tela: chave, tipo, nome, se o modelo já existe e o link para editar (só para ADMIN). */
@@ -458,7 +495,7 @@ function benCamposTermo_(b) {
     instituicao_cmdca: config_('cmdca_inscricao'),
     cmdca_nome: config_('cmdca_nome') || 'Conselho Municipal dos Direitos da Criança e do Adolescente de Curitiba (COMTIBA)',
     representante_nome: inst.representante_nome || '',
-    encarregado_nome: config_('lgpd_encarregado_nome') || inst.representante_nome || '',
+    encarregado_nome: config_('lgpd_encarregado_nome') || inst.representante_nome || '',  // vazio: representante legal
     encarregado_contato: config_('lgpd_encarregado_contato') || inst.email_contato || '',
     crianca_nome: b.nome_completo || '',
     crianca_nome_social: b.nome_social || '',

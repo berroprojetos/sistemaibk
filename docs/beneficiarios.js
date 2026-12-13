@@ -113,7 +113,7 @@
       .ben-dia{border:1px solid var(--borda-forte);background:#fff;border-radius:10px;padding:8px 6px;text-align:center;cursor:pointer;font:inherit;color:inherit}
       .ben-dia b{display:block;font-size:18px}.ben-dia small{display:block;font-size:11px;color:var(--suave)}
       .ben-dia.feita{background:var(--ok-fundo,#e6f4ea);border-color:var(--ok)}.ben-dia.pendente{background:var(--alerta-fundo,#fff4e0);border-color:var(--alerta)}
-      .ben-dia.futura{opacity:.55;cursor:default}.ben-dia.sel{outline:3px solid var(--primaria,#1f4466);outline-offset:1px}.ben-dia.extra{border-style:dashed}
+      .ben-dia.futura{opacity:.55;cursor:default}.ben-dia.sel{outline:3px solid var(--primaria,#1E3A8A);outline-offset:1px}.ben-dia.extra{border-style:dashed}
       .ben-fotos{display:flex;flex-wrap:wrap;gap:10px;margin:8px 0}.ben-foto{position:relative;width:120px;height:90px;border-radius:8px;overflow:hidden;background:var(--card-suave);border:1px solid var(--borda);cursor:pointer}
       .ben-foto img{width:100%;height:100%;object-fit:cover}.ben-foto button{position:absolute;top:2px;right:2px;border:0;background:rgba(0,0,0,.55);color:#fff;border-radius:6px;cursor:pointer;padding:0 6px}
       #benCh:empty{display:none}.ben-cons td{vertical-align:middle}.ben-cons label{display:inline-flex;gap:4px;align-items:center;margin-right:12px;font-weight:normal}.ben-cons input[type=radio]{width:auto}`;
@@ -429,9 +429,9 @@
       `<table class="g"><tr>${cols.map(c => `<th>${esc(c[0])}</th>`).join('')}</tr>${lista.map(l => `<tr>${cols.map(c => `<td>${esc(c[2] ? br(l[c[1]]) : l[c[1]])}</td>`).join('')}</tr>`).join('')}</table>`;
     const fr = f.frequencia;
     w.document.write(`<!doctype html><html><head><meta charset="utf-8"><title>Ficha – ${esc(b.nome_completo)}</title><style>
-      body{font-family:Arial,sans-serif;margin:32px;color:#222;font-size:12px}h1{font-size:20px;color:#1f4466;margin:0}h2{font-size:14px;color:#1f4466;border-bottom:1px solid #1f4466;margin:20px 0 6px}
+      body{font-family:Arial,sans-serif;margin:32px;color:#222;font-size:12px}h1{font-size:20px;color:#1E3A8A;margin:0}h2{font-size:14px;color:#1E3A8A;border-bottom:1px solid #1E3A8A;margin:20px 0 6px}
       .sub{color:#555}table{border-collapse:collapse;width:100%}.k th{text-align:left;font-weight:normal;color:#666;width:38%;padding:2px 6px}.k td{padding:2px 6px}
-      .g th{background:#1f4466;color:#fff;padding:4px;text-align:left}.g td{border:1px solid #ccc;padding:4px;vertical-align:top}.vazio{color:#888}.rod{color:#777;font-size:10px;margin-top:20px}
+      .g th{background:#1E3A8A;color:#fff;padding:4px;text-align:left}.g td{border:1px solid #ccc;padding:4px;vertical-align:top}.vazio{color:#888}.rod{color:#777;font-size:10px;margin-top:20px}
       @media print{button{display:none}}</style></head><body><button onclick="print()">🖨️ Imprimir / salvar em PDF</button>
       <h1>Ficha da criança / adolescente</h1><p class="sub">${esc(b.nome_completo)} · matrícula ${esc(b.num_matricula)} · ${esc(b.idade)} anos · ${esc(b.status)}</p>
       ${Object.keys(secoes).filter(s => secoes[s]).map(s => `<h2>${esc(s)}</h2><table class="k">${secoes[s]}</table>`).join('')}
@@ -668,8 +668,8 @@
     const meses = ['janeiro', 'fevereiro', 'março', 'abril', 'maio', 'junho', 'julho', 'agosto', 'setembro', 'outubro', 'novembro', 'dezembro'];
     w.document.open();
     w.document.write(`<!doctype html><html><head><meta charset="utf-8"><title>Lista de presença ${l.mes}/${l.ano}</title><style>
-      @page{size:A4 landscape;margin:12mm}body{font-family:Arial,sans-serif;color:#222;font-size:11px;margin:24px}h1{font-size:18px;color:#1f4466;margin:0 0 4px}
-      table{border-collapse:collapse;width:100%;margin-top:10px}th{background:#1f4466;color:#fff;padding:4px;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+      @page{size:A4 landscape;margin:12mm}body{font-family:Arial,sans-serif;color:#222;font-size:11px;margin:24px}h1{font-size:18px;color:#1E3A8A;margin:0 0 4px}
+      table{border-collapse:collapse;width:100%;margin-top:10px}th{background:#1E3A8A;color:#fff;padding:4px;-webkit-print-color-adjust:exact;print-color-adjust:exact}
       td{border:1px solid #bbb;padding:4px}td.c,th.c{text-align:center;width:24px}.n{width:24px}.f{width:50px}@media print{button{display:none}}</style></head><body>
       <button onclick="print()">🖨️ Imprimir / salvar em PDF</button><h1>Lista de presença – ${meses[l.mes - 1]}/${l.ano}</h1>
       <div>Projeto: ${esc(l.projeto.nome)}${l.projeto.termo ? ' · Termo de Fomento ' + esc(l.projeto.termo) : ''}</div>

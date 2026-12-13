@@ -34,7 +34,7 @@
  *   Devem ser revistos por advogado(a) antes do uso.
  */
 
-const TERMOS_VERSAO = '1.1 (dez/2026)';
+const TERMOS_VERSAO = '1.2 (dez/2026)';
 const TERMOS_PASTA_MODELOS = 'Modelos de termos';
 
 /** chave → tipo de consentimento (o mesmo nome da lista da aba Termos) e chave em CONFIG. */
@@ -308,7 +308,7 @@ function benEscreverModelo_(body, texto) {
   let tabela = null, primeiro = true;
   const novoPar = txt => {
     let p;
-    if (primeiro) { p = body.getParagraphs()[0]; p.setText(''); primeiro = false; } else p = body.appendParagraph('');
+    if (primeiro) { p = body.getParagraphs()[0]; primeiro = false; } else p = body.appendParagraph('');
     benTextoComNegrito_(p, txt);
     p.setAttributes(base).setSpacingAfter(4).setSpacingBefore(0).setLineSpacing(1.1);
     return p;
@@ -334,7 +334,8 @@ function benEscreverModelo_(body, texto) {
     }
     if (l.indexOf('- ') === 0) {
       if (primeiro) novoPar('');
-      const li = body.appendListItem('');
+      // o Docs não aceita item de lista vazio: já cria com o texto
+      const li = body.appendListItem(l.slice(2).split('**').join('') || ' ');
       benTextoComNegrito_(li, l.slice(2));
       li.setGlyphType(DocumentApp.GlyphType.BULLET).setAttributes(base).setSpacingAfter(2).setAlignment(A.JUSTIFY);
       return;
@@ -351,14 +352,15 @@ function benEscreverModelo_(body, texto) {
       if (primeiro) novoPar('');
       if (!tabela) {
         // a tabela já nasce com a linha de cabeçalho (o Docs não aceita tabela sem linhas)
-        tabela = body.appendTable([cel.map(c => c.replace(/\*\*/g, ''))]);
+        tabela = body.appendTable([cel.map(c => c.replace(/\*\*/g, '') || ' ')]);
         tabela.setBorderColor('#999999');
         const r = tabela.getRow(0);
         for (let j = 0; j < r.getNumCells(); j++) r.getCell(j).setBackgroundColor('#eeeeee');
         r.editAsText().setBold(true);
       } else {
         const r = tabela.appendTableRow();
-        cel.forEach(c => { const tc = r.appendTableCell(''); benTextoComNegrito_(tc.getChild(0).asParagraph(), c); });
+        // célula vazia (para preencher à mão) recebe um espaço: o Docs não aceita texto vazio
+        cel.forEach(c => { const tc = r.appendTableCell(c.split('**').join('') || ' '); benTextoComNegrito_(tc.getChild(0).asParagraph(), c || ' '); });
       }
       benFormatarTabela_(tabela, base);
       return;
@@ -386,8 +388,8 @@ function benFormatarTabela_(t, base) {
 function benTextoComNegrito_(p, texto) {
   const partes = String(texto).split('**');
   const limpo = partes.join('');
+  if (!limpo) return p;   // nada a escrever (o Docs não aceita texto vazio)
   p.setText(limpo);
-  if (!limpo) return p;
   const t = p.editAsText();
   t.setBold(false);
   let pos = 0;

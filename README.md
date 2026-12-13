@@ -25,7 +25,7 @@ Não há nenhum dado real de pessoas no repositório.
 2. Na planilha, abra **Extensões → Apps Script**.
 3. Em **Configurações do projeto** (engrenagem), marque **"Mostrar arquivo de manifesto appsscript.json no editor"**. Volte ao Editor, abra o `appsscript.json` e substitua o conteúdo pelo de `apps-script/nucleo/appsscript.json`.
 4. Para **cada arquivo `.gs`** de `apps-script/nucleo/`, crie um arquivo com o mesmo nome no editor (botão **+ → Script**) e cole o conteúdo. O arquivo `Código.gs` que já vem no editor é substituído pelo daqui.
-5. Se o cliente comprou o módulo Beneficiários, faça o mesmo com `apps-script/modulos/beneficiarios/Beneficiarios.gs`.
+5. Se o cliente comprou o módulo Beneficiários, faça o mesmo com `apps-script/modulos/beneficiarios/Beneficiarios.gs` e `Termos.gs`.
 6. Clique em **Salvar**.
 
 ### 2. Montar as abas e criar o primeiro usuário
@@ -53,7 +53,7 @@ Enquanto a URL não estiver configurada, o site mostra uma faixa vermelha avisan
 | Módulo | Situação |
 |---|---|
 | Núcleo (Gestor de Projetos) | Pronto (código da Berro) |
-| Beneficiários | v0.3.1, testado em simulação, ainda não rodou no Google de verdade |
+| Beneficiários | v0.4.0 (com os termos da matrícula), testado em simulação, ainda não rodou no Google de verdade |
 | Projetos (oficinas, planejamento pedagógico, cronograma) | A fazer |
 | Prestadores de serviço (antecedentes a cada 6 meses) | A fazer |
 | Relacionamento com a rede | A fazer |

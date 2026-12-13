@@ -305,8 +305,13 @@
 
   function subConsentimentos() {
     const f = FICHA, b = f.ficha, el = q('#benSub'), edita = OP.pode.editar_ficha;
+    const termos = OP.termos || [];
     el.innerHTML = `<div class="titulo-linha"><p class="dica" style="margin:0">Autorizações assinadas pela família. Anexe o termo assinado na aba Documentos.</p>
-      ${OP.pode.excluir ? '<button class="btn-link" id="benTiposCons">Editar termos</button>' : ''}</div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">
+      ${edita && termos.length ? '<button class="btn-sec" id="benGerarTermos">📄 Gerar termos para assinatura</button>' : ''}
+      ${edita && termos.length ? '<button class="btn-link" id="benDadosTermos">Dados dos termos</button>' : ''}
+      ${OP.pode.excluir && termos.length ? '<button class="btn-link" id="benModelosTermos">Modelos dos termos</button>' : ''}
+      ${OP.pode.excluir ? '<button class="btn-link" id="benTiposCons">Editar termos</button>' : ''}</div></div>
       <div class="tabela-wrap"><table class="ben-cons"><thead><tr><th>Termo</th><th>Resposta</th><th>Data</th><th>Quem assinou</th><th>Observação</th></tr></thead><tbody>${
       f.consentimentos.map((c, i) => `<tr data-i="${i}"><td><b>${esc(c.tipo)}</b></td>
         <td>${OP.listas.resposta_consentimento.map(r => `<label><input type="radio" name="cons${i}" value="${esc(r)}"${c.resposta === r ? ' checked' : ''}> ${esc(r)}</label>`).join('')}
@@ -321,6 +326,46 @@
         OP = await api('salvarTiposConsentimento', { tipos: String(d.tipos || '').split('\n') });
         FICHA = await api('obterBeneficiario', { id_beneficiario: b.id_beneficiario }); toast('Lista de termos salva'); renderFicha();
       });
+    if (q('#benGerarTermos')) q('#benGerarTermos').onclick = () => {
+      const pend = f.consentimentos.filter(c => !c.resposta).map(c => c.tipo);
+      janela('Gerar termos para assinatura',
+        `<p class="dica" style="margin-top:0">O sistema preenche os termos com os dados da ficha e abre um PDF para imprimir. Confira a ficha antes (responsável, documentos, endereço e saúde). Campo vazio sai em branco, para preencher à mão.</p>
+         ${termos.map(t => `<label style="display:block;margin:6px 0"><input type="checkbox" name="t_${esc(t.chave)}" value="1"${!pend.length || pend.includes(t.tipo) ? ' checked' : ''}> ${esc(t.tipo)}</label>`).join('')}
+         <p class="dica">Depois da assinatura: marque as respostas nesta aba e anexe o termo assinado em Documentos.</p>`, async d => {
+          const chaves = termos.filter(t => d['t_' + t.chave]).map(t => t.chave);
+          if (!chaves.length) throw new Error('Escolha pelo menos um termo.');
+          const w = window.open('', '_blank');
+          if (w) w.document.write('<!doctype html><title>Gerando…</title><p style="font-family:sans-serif;color:#555;padding:24px">Gerando os termos… (pode levar alguns segundos)</p>');
+          try { abrirPdf(w, await api('gerarTermosBen', { id_beneficiario: b.id_beneficiario, chaves })); toast('Termos gerados'); }
+          catch (err) { if (w) w.close(); throw err; }
+        });
+      const btnSalvar = q('#dlgBen button[type=submit]'); if (btnSalvar) btnSalvar.textContent = 'Gerar PDF';
+    };
+    if (q('#benDadosTermos')) q('#benDadosTermos').onclick = async e => {
+      const btn = e.currentTarget; btn.disabled = true;
+      try {
+        const r = await api('obterDadosTermos', {});
+        const campos = [['cmdca_nome', 'Nome do conselho (CMDCA)'], ['cmdca_inscricao', 'Nº de inscrição no conselho'],
+          ['lgpd_encarregado_nome', 'Encarregado(a) de dados (LGPD) – nome e cargo'], ['lgpd_encarregado_contato', 'Contato do encarregado para as famílias (e-mail ou telefone)']];
+        janela('Dados dos termos', `<p class="dica" style="margin-top:0">Estes dados saem impressos nos termos de todas as crianças. Campo vazio usa o valor indicado embaixo dele (vem do cadastro da Instituição).</p>
+          <div class="form-grade">${campos.map(c => `<div class="largo"><label>${esc(c[1])}</label><input name="${c[0]}" value="${esc(r.valores[c[0]] || '')}">
+            <div class="dica">Se ficar vazio: ${esc(r.padrao[c[0]])}</div></div>`).join('')}</div>`, async d => {
+            await api('salvarDadosTermos', d); toast('Dados dos termos salvos');
+          });
+      } catch (err) { alert(err.message); }
+      btn.disabled = false;
+    };
+    if (q('#benModelosTermos')) q('#benModelosTermos').onclick = async e => {
+      const btn = e.currentTarget; btn.disabled = true;
+      try {
+        const lista = await api('obterModelosTermos', {});
+        OP.termos = lista;
+        janela('Modelos dos termos', `<p class="dica" style="margin-top:0">Os modelos são documentos do Google Docs. Para mudar o texto de um termo, abra o modelo, edite e pronto: os próximos termos gerados já saem com o texto novo. Mantenha os campos entre chaves duplas, como {{crianca_nome}}.</p>
+          <ul>${lista.map(t => `<li style="margin:6px 0">${t.url ? `<a href="${esc(t.url)}" target="_blank" rel="noopener">${esc(t.tipo)}</a>` : esc(t.tipo)}</li>`).join('')}</ul>
+          <p class="dica">O conselho (CMDCA), o nº de inscrição e o encarregado da LGPD são editados em "Dados dos termos".</p>`);
+      } catch (err) { alert(err.message); }
+      btn.disabled = false;
+    };
     if (!edita) { qq('input', el).forEach(x => x.disabled = true); return; }
     q('#benSalvarCons').onclick = async e => {
       const itens = qq('tr[data-i]', el).map(tr => {
@@ -351,6 +396,16 @@
         toast('Documento anexado'); renderFicha();
       } catch (err) { msg('msgBenDoc', err.message); btn.disabled = false; }
     };
+  }
+
+  /** Mostra na janela w (aberta no clique) o PDF que veio do servidor como base64. */
+  function abrirPdf(w, r) {
+    const bin = atob(r.base64), u8 = new Uint8Array(bin.length);
+    for (let i = 0; i < bin.length; i++) u8[i] = bin.charCodeAt(i);
+    const url = URL.createObjectURL(new Blob([u8], { type: r.mime || 'application/pdf' }));
+    if (w) w.location.href = url;
+    else { const l = document.createElement('a'); l.href = url; l.download = r.nome || 'termos.pdf'; document.body.appendChild(l); l.click(); l.remove(); }
+    setTimeout(() => URL.revokeObjectURL(url), 5 * 60 * 1000);
   }
 
   function desligar() {

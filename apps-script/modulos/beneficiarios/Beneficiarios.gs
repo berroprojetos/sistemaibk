@@ -16,7 +16,7 @@
  * Prefeitura: usuário com "beneficiarios" e "presenca" em Ver, sem "atendimentos".
  */
 
-const BEN_VERSAO = '0.3.2';
+const BEN_VERSAO = '0.4.0';
 const BEN_ABAS = ['BENEFICIARIOS', 'OFICINAS', 'BEN_VINCULOS', 'BEN_CHAMADAS', 'BEN_PRESENCAS',
   'BEN_OCORRENCIAS', 'BEN_ENCAMINHAMENTOS', 'BEN_ACOMPANHAMENTOS', 'BEN_CONSENTIMENTOS', 'BEN_FOTOS', 'BEN_RECESSOS'];
 
@@ -249,7 +249,8 @@ const BEN_LISTAS = {
   resposta_consentimento: ['Autoriza', 'Não autoriza'],
   // acrescentados à lista do núcleo
   tipo_documento_anexo: ['Ficha de inscrição assinada', 'Certidão de nascimento', 'Documento da criança (RG/CPF)', 'Documento do responsável',
-    'Comprovante de residência', 'Declaração escolar', 'Cartão de vacinação', 'Laudo / relatório médico', 'Termo de uso de imagem', 'Termo LGPD']
+    'Comprovante de residência', 'Declaração escolar', 'Cartão de vacinação', 'Laudo / relatório médico', 'Termo de uso de imagem', 'Termo LGPD',
+    'Termo de passeios e atividades externas', 'Autorização de passeio ou viagem']
 };
 
 const BEN_TIPOS_DOC = BEN_LISTAS.tipo_documento_anexo;
@@ -281,7 +282,7 @@ function moduloBeneficiarios_() {
       ['ben_frequencia_minima', '0.75', 'Frequência mínima esperada (0.75 = 75%)'],
       ['ben_faltas_alerta', '3', 'Faltas seguidas que geram alerta'],
       ['lista_tipo_consentimento', JSON.stringify(BEN_LISTAS.tipo_consentimento), 'Termos e autorizações pedidos à família na matrícula (edite pela ficha → Termos)']
-    ],
+    ].concat(typeof TERMOS_CONFIG !== 'undefined' ? TERMOS_CONFIG : []),
     acoes: {
       obterOpcoesBen:       A(benOpcoes_, 'beneficiarios|presenca'),
       listarBeneficiarios:  A(benListar_, 'beneficiarios'),
@@ -307,7 +308,12 @@ function moduloBeneficiarios_() {
       excluirRecesso:       A(benExcluirRecesso_, 'presenca', 'editar'),
       enviarFotoAula:       A(benEnviarFoto_, 'presenca', 'editar'),
       obterFotoAula:        A(benAbrirFoto_, 'presenca|beneficiarios'),
-      excluirRegistroBen:   A(benExcluir_, 'beneficiarios', 'editar')
+      excluirRegistroBen:   A(benExcluir_, 'beneficiarios', 'editar'),
+      // Termos.gs (modelos em Google Docs e geração dos termos para assinatura)
+      gerarTermosBen:       typeof benGerarTermos_ === 'function' ? A(benGerarTermos_, 'beneficiarios', 'editar') : null,
+      obterModelosTermos:   typeof benModelosTermos_ === 'function' ? A(benModelosTermos_, 'beneficiarios', 'editar') : null,
+      obterDadosTermos:     typeof benDadosTermos_ === 'function' ? A(benDadosTermos_, 'beneficiarios') : null,
+      salvarDadosTermos:    typeof benSalvarDadosTermos_ === 'function' ? A(benSalvarDadosTermos_, 'beneficiarios', 'editar') : null
     }
   };
 }
@@ -367,6 +373,7 @@ function benOpcoes_(u) {
     .sort((a, b) => a.data_inicio.localeCompare(b.data_inicio));
   return {
     schema: schema, listas: listas, projetos: projetos, oficinas: oficinas, recessos: recessos,
+    termos: typeof benTermosLista_ === 'function' ? benTermosLista_(u) : [],
     pode: {
       ver_ficha: benPode_(u, 'beneficiarios'), editar_ficha: benPode_(u, 'beneficiarios', 'editar'),
       presenca: benPode_(u, 'presenca'), fazer_chamada: benPode_(u, 'presenca', 'editar'),

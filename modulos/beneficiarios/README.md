@@ -1,4 +1,4 @@
-# Módulo Beneficiários · Sistema IBK (v0.3.2)
+# Módulo Beneficiários · Sistema IBK (v0.4.0)
 
 Módulo de **Beneficiários**, agora ligado ao código do Gestor da Berro. Ele usa o mesmo login, as mesmas permissões (Configurações → Usuários), a AUDITORIA, a LIXEIRA, a pasta do Drive e o visual do site.
 
@@ -15,6 +15,8 @@ O que tem:
 | Onde | O que fazer |
 |---|---|
 | `apps-script/modulos/beneficiarios/Beneficiarios.gs` | O módulo. Copie para o projeto Apps Script. |
+| `apps-script/modulos/beneficiarios/Termos.gs` | Os três termos da matrícula e a geração do PDF para assinatura. Copie também. |
+| `modulos/beneficiarios/termos/` | Os três termos em .docx, para revisão (abrem no Google Docs). Gerados por `ferramentas/gerar_termos_docx.py` a partir do `Termos.gs`. |
 | `apps-script/nucleo/Modulos.gs` | Registro dos módulos (arquivo novo do núcleo). Já está na pasta do núcleo. |
 | `apps-script/nucleo/` | `Api.gs`, `Código.gs`, `Admin.gs` e `Menu.gs` já vêm com os ganchos para módulos (1 a 3 linhas a mais cada). |
 | `docs/beneficiarios.js` | A tela do módulo, ao lado do `index.html`. |
@@ -23,7 +25,7 @@ O que tem:
 | `Modulo Beneficiarios - estrutura.xlsx` | As abas e as colunas, com dados fictícios. A aba LEIA-ME é o dicionário dos campos. |
 
 ## Como instalar
-1. No Apps Script, copie todos os arquivos de `apps-script/nucleo/` e o `Beneficiarios.gs` (veja o README principal).
+1. No Apps Script, copie todos os arquivos de `apps-script/nucleo/`, o `Beneficiarios.gs` e o `Termos.gs` (veja o README principal).
 2. Na planilha, rode **Gestor → Atualizar estrutura (setup)**. Isso cria as 11 abas e acrescenta colunas em DOCUMENTOS, listas em LISTAS e chaves em CONFIG. Nada do que já existe é apagado.
 3. Publique uma **nova versão** do App da Web, em Implantar → Gerenciar implantações.
 4. O site (`docs/`) já vem com o `beneficiarios.js` e o `index.html` com os ganchos.
@@ -48,7 +50,15 @@ O Gestor usa permissão por área (Ver ou Editar). O módulo traz três áreas n
 
 ## Termos e autorizações
 Cada termo é respondido com Autoriza ou Não autoriza, com data e quem assinou. Ficam numa aba própria (BEN_CONSENTIMENTOS), um registro por criança e termo. Termo sem resposta vira pendência na ficha.
-A lista de termos vale para todas as fichas e o Admin edita na própria ficha (Termos e autorizações → Editar termos). Ela fica guardada em `CONFIG.lista_tipo_consentimento`. ⚠ Os termos iniciais são sugestão (Uso de imagem e voz, LGPD, Passeios e atividades externas), até o IBK mandar a lista dele.
+A lista de termos vale para todas as fichas e o Admin edita na própria ficha (Termos e autorizações → Editar termos). Ela fica guardada em `CONFIG.lista_tipo_consentimento`.
+
+### Termos para assinatura (v0.4.0)
+Três modelos prontos: **Uso de imagem e voz**, **Tratamento de dados pessoais (LGPD)** e **Passeios e atividades externas** (com uma página de autorização específica para viagens e pernoites).
+- Na ficha, aba **Termos e autorizações → 📄 Gerar termos para assinatura**: escolha os termos e o sistema abre um PDF já preenchido com os dados da ficha (criança, responsável, instituição, projetos, saúde, pessoas autorizadas a buscar). Campo vazio sai em branco, para preencher à mão. Nenhuma cópia sem assinatura fica guardada.
+- A família assina. A equipe marca as respostas na mesma aba e anexa o termo assinado em **Documentos** (há tipos de documento para cada termo).
+- Os modelos são **Google Docs**, criados sozinhos na pasta "Modelos de termos" do Drive na primeira vez. O Admin abre em **Modelos dos termos** e edita o texto direto no Google Docs. Os campos ficam entre chaves duplas, como `{{crianca_nome}}`; a lista completa está no início do `Termos.gs`.
+- Em **Termos e autorizações → Dados dos termos**, quem edita matrículas preenche o conselho (já vem o COMTIBA de Curitiba), o nº de inscrição e o(a) encarregado(a) da LGPD com o contato para as famílias. Campo vazio usa o cadastro da Instituição (representante legal e e-mail da instituição). Cada mudança fica na AUDITORIA. Os valores ficam guardados na aba CONFIG.
+- ⚠ Os textos seguem a legislação federal (ECA, LGPD, Código Civil, Res. CNJ 295/2019, CTB, Lei 13.019/2014) e as normas de Curitiba (Lei 7.829/1991 do COMTIBA, fretamento cadastrado na URBS, Lei 11.328/2004 do transporte escolar). Curitiba e o Paraná não têm lei própria sobre uso de imagem de crianças em ONGs. Antes de usar, os textos devem passar por advogado(a).
 
 ## Calendário e fotos
 - As datas não ficam gravadas: são calculadas na hora a partir de "Dias da semana" (ex.: "Seg, Qua") e do início e fim da oficina. Se a oficina não tiver datas, usa a vigência do projeto. Assim, mudar o dia da oficina muda o calendário.

@@ -15,7 +15,7 @@
  *
  * Campos que o sistema preenche (pode usar qualquer um no Google Docs, entre chaves duplas):
  *  instituicao_nome, instituicao_cnpj, instituicao_endereco, instituicao_municipio, instituicao_email,
- *  instituicao_telefone, instituicao_cmdca, encarregado_nome, encarregado_contato, representante_nome,
+ *  instituicao_telefone, instituicao_cmdca, cmdca_nome, encarregado_nome, encarregado_contato, representante_nome,
  *  crianca_nome, crianca_nome_social, crianca_nascimento, crianca_idade, crianca_documento, num_matricula,
  *  responsavel_nome, responsavel_cpf, responsavel_rg, responsavel_parentesco, responsavel_telefone,
  *  responsavel_email, responsavel_endereco, responsavel2_nome, responsavel2_cpf, projetos, contato_emergencia,
@@ -29,11 +29,12 @@
  *  O arquivo ferramentas/gerar_termos_docx.py lê estes mesmos textos e gera as versões .docx para revisão.
  *
  * ⚠ Os textos seguem a legislação federal vigente em dez/2026 (ECA, LGPD, Código Civil, Res. CNJ 295/2019,
- *   CTB, Lei 13.019/2014). Devem ser revistos por advogado(a) e conferidos com as normas do município do IBK
- *   e do CMDCA local antes do uso.
+ *   CTB, Lei 13.019/2014) e as normas de Curitiba (Lei 7.829/1991 – COMTIBA; fretamento cadastrado na URBS;
+ *   Lei 11.328/2004 – transporte escolar). Para outro cliente, troque as referências de Curitiba no modelo.
+ *   Devem ser revistos por advogado(a) antes do uso.
  */
 
-const TERMOS_VERSAO = '1.0 (dez/2026)';
+const TERMOS_VERSAO = '1.1 (dez/2026)';
 const TERMOS_PASTA_MODELOS = 'Modelos de termos';
 
 /** chave → tipo de consentimento (o mesmo nome da lista da aba Termos) e chave em CONFIG. */
@@ -53,7 +54,8 @@ const TERMOS_CONFIG = [
   ['termo_modelo_passeios_id', '', 'Google Docs modelo do termo de passeios e atividades externas (criado sozinho na 1ª vez)'],
   ['lgpd_encarregado_nome', '', 'Encarregado(a) de dados pessoais (LGPD art. 41) – nome ou setor'],
   ['lgpd_encarregado_contato', '', 'Encarregado(a) de dados pessoais – e-mail/telefone para a família'],
-  ['cmdca_inscricao', '', 'Nº de inscrição da instituição no CMDCA (sai nos termos)']
+  ['cmdca_inscricao', '', 'Nº de inscrição da instituição no CMDCA (sai nos termos)'],
+  ['cmdca_nome', 'Conselho Municipal dos Direitos da Criança e do Adolescente de Curitiba (COMTIBA)', 'Nome do CMDCA do município da instituição (sai nos termos)']
 ];
 
 // ───────────────────────── textos dos modelos ─────────────────────────
@@ -64,7 +66,7 @@ imagem: `
 # TERMO DE AUTORIZAÇÃO DE USO DE IMAGEM E VOZ DE CRIANÇA OU ADOLESCENTE
 > Versão {{versao_termo}} · Matrícula nº {{num_matricula}}
 ## 1. Identificação
-**Instituição:** {{instituicao_nome}}, CNPJ {{instituicao_cnpj}}, com sede em {{instituicao_endereco}}, inscrita no Conselho Municipal dos Direitos da Criança e do Adolescente (CMDCA) sob o nº {{instituicao_cmdca}}.
+**Instituição:** {{instituicao_nome}}, CNPJ {{instituicao_cnpj}}, com sede em {{instituicao_endereco}}, inscrita no {{cmdca_nome}} sob o nº {{instituicao_cmdca}}.
 **Criança ou adolescente:** {{crianca_nome}}, nascido(a) em {{crianca_nascimento}} ({{crianca_idade}}), documento {{crianca_documento}}.
 **Responsável legal:** {{responsavel_nome}}, CPF {{responsavel_cpf}}, RG {{responsavel_rg}}, {{responsavel_parentesco}}, residente em {{responsavel_endereco}}, telefone {{responsavel_telefone}}, e-mail {{responsavel_email}}.
 ## 2. O que este termo autoriza
@@ -88,7 +90,7 @@ A recusa, total ou parcial, **não impede** a matrícula nem a participação em
 ## 5. Prazo
 Esta autorização vale enquanto a criança ou o adolescente participar das atividades da instituição. Depois do desligamento não haverá novas divulgações. Os registros já feitos permanecem no arquivo da instituição pelo prazo exigido na prestação de contas (Lei nº 13.019/2014, art. 68) e, depois disso, são eliminados ou mantidos apenas como memória institucional, sem nova divulgação. A instituição poderá pedir a renovação deste termo a cada ano ou quando mudar o responsável legal.
 ## 6. Fundamento legal
-> Constituição Federal, arts. 5º, X e XXVIII, "a", e 227; Código Civil, arts. 11, 12, 20 e 1.634; Estatuto da Criança e do Adolescente (Lei nº 8.069/1990), arts. 15 a 18, 100, parágrafo único, V e XII, 143, 240, 241-A a 241-E e 247; Lei Geral de Proteção de Dados (Lei nº 13.709/2018), art. 14; Convenção sobre os Direitos da Criança (Decreto nº 99.710/1990), arts. 12 e 16; e demais normas do Estado do Paraná e do Município de {{instituicao_municipio}} aplicáveis.
+> Constituição Federal, arts. 5º, X e XXVIII, "a", e 227; Código Civil, arts. 11, 12, 20 e 1.634; Estatuto da Criança e do Adolescente (Lei nº 8.069/1990), arts. 15 a 18, 100, parágrafo único, V e XII, 143, 240, 241-A a 241-E e 247; Lei Geral de Proteção de Dados (Lei nº 13.709/2018), art. 14; Convenção sobre os Direitos da Criança (Decreto nº 99.710/1990), arts. 12 e 16; Lei Municipal de Curitiba nº 7.829/1991 (COMTIBA); e demais normas do Estado do Paraná e do Município de {{instituicao_municipio}} aplicáveis.
 {{local_data}}
 @assinatura {{responsavel_nome}} – Responsável legal
 @assinatura Segundo(a) responsável (opcional): {{responsavel2_nome}}
@@ -114,7 +116,7 @@ Este termo explica, de forma simples, quais dados a instituição coleta, para q
 | Finalidade | Base legal (LGPD) |
 | Matrícula, organização das turmas, chamada, frequência e acompanhamento pedagógico | Execução das atividades contratadas pela família (art. 7º, V) |
 | Prestação de contas à Prefeitura, aos conselhos de direitos, aos órgãos de controle e aos financiadores dos projetos (relatórios, listas de presença e metas) | Cumprimento de obrigação legal ou regulatória (art. 7º, II, e art. 11, II, "a"), Lei nº 13.019/2014 e termos de fomento ou colaboração |
-| Registros exigidos pelo CMDCA e pela rede de assistência social | Obrigação legal (art. 7º, II, e art. 11, II, "a"); ECA, arts. 90 e 91 |
+| Registros exigidos pelo {{cmdca_nome}} e pela rede de assistência social | Obrigação legal (art. 7º, II, e art. 11, II, "a"); ECA, arts. 90 e 91 |
 | Cuidado com a saúde e a segurança nas atividades (alergias, medicamentos, contato de emergência) | Proteção da vida e da integridade física (art. 7º, VII, e art. 11, II, "e") |
 | Comunicação ao Conselho Tutelar e às autoridades em caso de suspeita ou confirmação de violência | Obrigação legal (ECA, arts. 13 e 70-B; Lei nº 13.431/2017; Lei nº 14.344/2022) |
 | Contato com a família sobre as atividades | Execução das atividades (art. 7º, V, e art. 14, § 3º) |
@@ -122,7 +124,7 @@ Este termo explica, de forma simples, quais dados a instituição coleta, para q
 | Usos que dependem do seu consentimento (item 7) | Consentimento específico e em destaque do responsável (art. 14, § 1º) |
 Os dados das finalidades acima, exceto as do item 7, são necessários para a matrícula, por exigência legal e para a segurança da criança ou do adolescente.
 ## 4. Com quem compartilhamos
-- Prefeitura, conselhos de direitos (CMDCA e outros), Tribunal de Contas, Ministério Público, Poder Judiciário e Conselho Tutelar, somente quando a lei ou o termo do projeto exigir.
+- Prefeitura, {{cmdca_nome}} e outros conselhos de direitos, Tribunal de Contas, Ministério Público, Poder Judiciário e Conselho Tutelar, somente quando a lei ou o termo do projeto exigir.
 - Financiadores e parceiros dos projetos, preferencialmente com dados agregados ou anonimizados.
 - Serviços da rede de proteção (CRAS, CREAS, UBS, escola e outros), quando a lei exigir ou com o seu consentimento (item 7).
 - Empresas que prestam serviço de tecnologia à instituição (por exemplo, armazenamento em nuvem e e-mail), que só podem usar os dados para prestar esse serviço. Esses dados podem ficar em servidores fora do Brasil, com as garantias previstas no art. 33 da LGPD.
@@ -145,7 +147,7 @@ A recusa de qualquer item acima **não impede** a matrícula. O uso de imagem e 
 Você pode, a qualquer momento e sem custo, pedir à instituição: confirmação de que tratamos os dados; acesso aos dados; correção de dados incompletos ou errados; anonimização, bloqueio ou eliminação de dados desnecessários ou tratados em desacordo com a lei; informação sobre com quem compartilhamos; eliminação dos dados tratados com consentimento; e cancelamento dos consentimentos do item 7 (LGPD, art. 18). Os pedidos são feitos ao(à) encarregado(a) indicado(a) no item 1, que responderá em até 15 dias. Você também pode reclamar à ANPD (www.gov.br/anpd).
 ## 9. Declaração
 Declaro que li ou ouvi a leitura deste termo, tirei minhas dúvidas, que as informações da ficha de matrícula são verdadeiras e que avisarei a instituição sobre qualquer mudança. Recebi uma cópia deste termo.
-> Fundamento legal: Lei nº 13.709/2018 (LGPD), arts. 5º, 6º, 7º, 11, 12, 14, 16, 18, 33, 41, 46 e 48; Enunciado CD/ANPD nº 1/2023; Constituição Federal, arts. 5º, X e LXXIX, e 227; Estatuto da Criança e do Adolescente (Lei nº 8.069/1990), arts. 13, 17, 70-B, 90, 91 e 100; Lei nº 13.019/2014; Lei nº 13.431/2017; e demais normas do Estado do Paraná e do Município de {{instituicao_municipio}} aplicáveis.
+> Fundamento legal: Lei nº 13.709/2018 (LGPD), arts. 5º, 6º, 7º, 11, 12, 14, 16, 18, 33, 41, 46 e 48; Enunciado CD/ANPD nº 1/2023; Constituição Federal, arts. 5º, X e LXXIX, e 227; Estatuto da Criança e do Adolescente (Lei nº 8.069/1990), arts. 13, 17, 70-B, 90, 91 e 100; Lei nº 13.019/2014; Lei nº 13.431/2017; Lei Municipal de Curitiba nº 7.829/1991 (COMTIBA); e demais normas do Estado do Paraná e do Município de {{instituicao_municipio}} aplicáveis.
 {{local_data}}
 @assinatura {{responsavel_nome}} – Responsável legal
 @assinatura Representante da instituição (nome e cargo)
@@ -169,8 +171,8 @@ Viagens para outros municípios e atividades com pernoite **não estão cobertas
 Para entrar em cinemas, teatros, museus e espetáculos (ECA, art. 75), autorizo que a criança seja acompanhada pelos educadores da instituição, respeitada a classificação indicativa.
 ## 3. Compromissos da instituição
 - Avisar a família com pelo menos 2 dias úteis de antecedência, informando destino, data, horários de saída e retorno, transporte, acompanhantes, custo (se houver) e o que levar.
-- Garantir acompanhamento por educadores maiores de 18 anos, em número adequado à idade e ao tipo de atividade, com no mínimo 2 adultos por grupo.
-- Usar somente veículos regularizados no órgão de trânsito e de transporte competente (DER/PR, ANTT ou Município), com motorista habilitado na categoria exigida, cinto de segurança para todos e, para crianças com menos de 10 anos ou menos de 1,45 m de altura, banco traseiro e dispositivo de retenção (Código de Trânsito Brasileiro, arts. 64 e 65).
+- Garantir acompanhamento por educadores maiores de 18 anos, em número adequado à idade e ao tipo de atividade, com no mínimo 2 adultos por grupo, além do motorista.
+- Usar somente veículos regularizados no órgão de transporte competente (em Curitiba, a URBS; para outras cidades, o DER/PR ou a ANTT), com motorista habilitado na categoria exigida, cinto de segurança para todos e, para crianças com menos de 10 anos ou menos de 1,45 m de altura, banco traseiro e dispositivo de retenção (Código de Trânsito Brasileiro, arts. 64 e 65).
 - Levar lista de participantes com os contatos de emergência e as informações de saúde do item 4.
 - Escolher locais seguros e adequados à idade, e fazer as adaptações necessárias para a participação de crianças e adolescentes com deficiência (Lei nº 13.146/2015).
 - Informar no aviso se a atividade tem seguro de acidentes pessoais.
@@ -185,7 +187,7 @@ Em caso de acidente ou mal-estar, autorizo a equipe a prestar os primeiros socor
 - Respeitar os horários de saída e de retorno informados.
 ## 6. Prazo e cancelamento
 Esta autorização vale enquanto a criança ou o adolescente participar das atividades da instituição e pode ser cancelada ou alterada a qualquer momento, por escrito. A instituição poderá pedir a renovação a cada ano.
-> Fundamento legal: Constituição Federal, art. 227; Estatuto da Criança e do Adolescente (Lei nº 8.069/1990), arts. 4º, 5º, 15 a 18, 70, 74, 75, 82 a 85; Resolução CNJ nº 295/2019; Código de Trânsito Brasileiro (Lei nº 9.503/1997), arts. 64 e 65; Lei nº 13.146/2015; e demais normas do Estado do Paraná e do Município de {{instituicao_municipio}} aplicáveis.
+> Fundamento legal: Constituição Federal, art. 227; Estatuto da Criança e do Adolescente (Lei nº 8.069/1990), arts. 4º, 5º, 15 a 18, 70, 74, 75, 82 a 85; Resolução CNJ nº 295/2019; Código de Trânsito Brasileiro (Lei nº 9.503/1997), arts. 64 e 65; Lei nº 13.146/2015; Lei Municipal de Curitiba nº 11.328/2004 (transporte escolar), no que couber; e demais normas do Estado do Paraná e do Município de {{instituicao_municipio}} aplicáveis.
 {{local_data}}
 @assinatura {{responsavel_nome}} – Responsável legal
 @assinatura Representante da instituição (nome e cargo)
@@ -454,6 +456,7 @@ function benCamposTermo_(b) {
     instituicao_email: inst.email_contato || '',
     instituicao_telefone: inst.telefone || '',
     instituicao_cmdca: config_('cmdca_inscricao'),
+    cmdca_nome: config_('cmdca_nome') || 'Conselho Municipal dos Direitos da Criança e do Adolescente de Curitiba (COMTIBA)',
     representante_nome: inst.representante_nome || '',
     encarregado_nome: config_('lgpd_encarregado_nome') || inst.representante_nome || '',
     encarregado_contato: config_('lgpd_encarregado_contato') || inst.email_contato || '',
